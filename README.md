@@ -16,7 +16,6 @@ StockLens AI 延伸自大學團隊畢業專題「股票投資學習日誌系統�
 金融資料驗證及量化研究實驗，作為個人延伸研究成果。
 
 - [原始畢業專題 GitHub](https://github.com/411211448/Stock-Investment-Journal)
-- [原始畢業專題介紹影片](https://youtu.be/r60zYjAJhT0)
 
 ## 系統成果展示｜System Demo
 
