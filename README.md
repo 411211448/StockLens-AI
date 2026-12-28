@@ -20,9 +20,6 @@ StockLens AI 延伸自大學團隊畢業專題「股票投資學習日誌系統�
 
 ## 系統成果展示｜System Demo
 
-### AI 研究助理
-![AI 研究助理](docs/screenshots/agent.jpg)
-
 ### 投資總覽
 ![投資總覽](docs/screenshots/dashboard.jpg)
 
@@ -32,6 +29,9 @@ StockLens AI 延伸自大學團隊畢業專題「股票投資學習日誌系統�
 
 ### 投資決策日誌
 ![投資決策日誌](docs/screenshots/journal.jpg)
+
+### AI 研究助理
+![AI 研究助理](docs/screenshots/agent.jpg)
 
 ### 投資雷達
 ![投資雷達](docs/screenshots/radar.jpg)
