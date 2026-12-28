@@ -1,0 +1,42 @@
+# Python 虛擬環境
+.venv/
+venv/
+
+# Python 暫存檔案
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# API 金鑰及敏感設定
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+.n8n/
+
+# 私人資料庫及備份
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+backups/
+
+# 系統紀錄
+*.log
+logs/
+
+# 編輯器及系統設定
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 測試暫存
+.coverage
+htmlcov/
+
+# Node.js
+node_modules/

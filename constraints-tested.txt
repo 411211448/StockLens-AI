@@ -1,0 +1,5 @@
+# Versions observed in the working virtual environment, 2026-12-27.
+# Use with requirements.txt; not a complete transitive dependency lock.
+pandas==2.3.3
+yfinance==1.9.0
+exchange-calendars==4.13.4

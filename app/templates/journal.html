@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資決策日誌 | StockLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/journal.css', v='trade-context-1') }}">
+</head>
+<body class="decision-journal-body">
+    <aside class="sidebar">
+        <h2>StockLens AI</h2>
+        <p class="subtitle">智慧投資研究助理</p>
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-item">投資總覽</a>
+            <a href="{{ url_for('market.market_page') }}" class="nav-item">股票與 ETF 探索</a>
+            <a href="{{ url_for('journal.journal_page') }}" class="nav-item active" aria-current="page">投資決策日誌</a>
+            <a href="{{ url_for('agent_page') }}" class="nav-item">AI 研究助理</a>
+            <a href="{{ url_for('radar.radar_page') }}" class="nav-item">投資雷達</a>
+            <a href="{{ url_for('reports.report_page') }}" class="nav-item">投資學習報告</a>
+        </nav>
+        {% include "sidebar_account.html" %}
+    </aside>
+    <main class="main-content decision-journal">
+        <header class="dj-header">
+            <div><h1>投資決策日誌</h1><p>記錄交易與決策，隨時回顧自己的投資歷程。</p></div>
+            <div class="dj-header-actions">
+                <a class="dj-btn secondary" href="{{ url_for('reports.report_page') }}">查看學習報告</a>
+                <button type="button" class="dj-btn primary" id="journal-new">＋ 新增交易</button>
+            </div>
+        </header>
+
+        <section class="dj-overview" aria-label="本月交易摘要">
+            <div class="dj-overview-title"><strong>本月摘要</strong><span id="journal-summary-note" aria-live="polite">正在讀取…</span></div>
+            <div class="dj-stat"><span>交易次數</span><strong id="journal-month-count">—</strong></div>
+            <div class="dj-stat"><span>買進金額</span><strong id="journal-month-buy">—</strong></div>
+            <div class="dj-stat"><span>賣出金額</span><strong id="journal-month-sell">—</strong></div>
+        </section>
+        <div class="dj-layout">
+            <section class="dj-panel dj-history" aria-labelledby="journal-history-title">
+                <div class="dj-panel-heading">
+                    <div><h2 id="journal-history-title">我的交易紀錄</h2><p id="journal-count">載入中…</p></div>
+                    <button type="button" id="journal-reload" class="dj-btn secondary">↻ 重新整理</button>
+                </div>
+                <div class="dj-toolbar">
+                    <label class="dj-field dj-filter-query"><span class="dj-visually-hidden">搜尋交易</span><input type="search" id="journal-filter-query" placeholder="搜尋股票名稱、代號、策略或理由"></label>
+                    <button type="button" id="journal-filter-toggle" class="dj-btn secondary" aria-expanded="false" aria-controls="journal-advanced-filters">篩選</button>
+                    <button type="button" class="dj-link" id="journal-clear-filters" hidden>清除篩選</button>
+                </div>
+                <div id="journal-advanced-filters" class="dj-filters" hidden>
+                    <label class="dj-field">交易類型<select id="journal-filter-side"><option value="">全部買賣</option><option value="BUY">買進</option><option value="SELL">賣出</option></select></label>
+                    <label class="dj-field">交易期間<select id="journal-filter-period"><option value="">所有日期</option><option value="month">本月</option><option value="previous">上個月</option></select></label>
+                    <label class="dj-field">投資策略<select id="journal-filter-strategy"><option value="">全部策略</option></select></label>
+                </div>
+                <p class="dj-list-note" id="journal-list-status" role="status" aria-live="polite"></p>
+                <p id="journal-list-note" class="dj-list-note" hidden></p>
+                <div class="dj-list-columns" id="journal-list-columns" aria-hidden="true" hidden><span>股票／ETF</span><span>交易日期與方向</span><span>成交金額</span><span>策略與理由</span><span>操作</span></div>
+                <div id="journal-empty" class="dj-empty" role="status">正在讀取交易紀錄…</div>
+                <div id="journal-rows" class="dj-list" aria-label="交易清單" hidden></div>
+                <div id="journal-page-tools" class="dj-pagination" hidden>
+                    <button type="button" class="dj-btn secondary" id="journal-prev">上一頁</button><span id="journal-page-info"></span><button type="button" class="dj-btn secondary" id="journal-next">下一頁</button>
+                </div>
+            </section>
+
+            <dialog class="dj-drawer" id="journal-form-panel" aria-labelledby="journal-form-title">
+                <div class="dj-drawer-header">
+                    <div><h2 id="journal-form-title">新增交易</h2><p>必要資料填完即可儲存；策略與理由可選填。</p></div>
+                    <button type="button" class="dj-close" id="journal-close" aria-label="關閉新增或編輯面板">×</button>
+                </div>
+                <form id="journal-form" autocomplete="off"
+                      data-url="{{ url_for('journal.list_trades') }}"
+                      data-search-url="{{ url_for('market.market_search') }}"
+                      data-context-url="{{ url_for('journal.trade_context') }}"
+                      data-quote-url="{{ url_for('journal.trade_reference_quote') }}"
+                      data-preview-url="{{ url_for('journal.trade_preview') }}"
+                      data-csrf-token="{{ csrf_token }}"
+                      data-login-url="{{ url_for('auth.login') }}">
+                    <div class="dj-form-body">
+                    <div class="dj-fields dj-side-date">
+                    <fieldset class="dj-fieldset">
+                        <legend>交易類型</legend>
+                        <div class="dj-side">
+                            <label><input type="radio" name="side" value="BUY" checked><span>買進</span></label>
+                            <label><input type="radio" name="side" value="SELL"><span>賣出</span></label>
+                        </div>
+                    </fieldset>
+                        <label class="dj-field">交易日期<input type="date" name="trade_date" required></label>
+                    </div>
+                    <div id="journal-holding-picker" class="dj-holding-picker" hidden>
+                        <label class="dj-field">從我的持股選擇
+                            <select id="journal-position-select"><option value="">選擇持股</option></select>
+                        </label>
+                        <p id="journal-holding-status" class="dj-small" role="status"></p>
+                        <button type="button" class="dj-link" id="journal-context-retry" hidden>重新查詢持股</button>
+                    </div>
+                    <div class="dj-stock">
+                        <label class="dj-field" for="journal-stock-search">股票或 ETF</label>
+                        <div class="dj-search-row">
+                            <input id="journal-stock-search" type="search" autocomplete="off" maxlength="70" placeholder="搜尋名稱或代號，例如 0050" aria-controls="journal-stock-results">
+                            <button type="button" class="dj-btn secondary" id="journal-search-button">搜尋</button>
+                        </div>
+                        <div id="journal-stock-results" class="dj-search-results" aria-label="股票搜尋結果" hidden></div>
+                        <p class="dj-small" id="journal-search-status" role="status" aria-live="polite"></p>
+                        <div id="journal-stock-selected" class="dj-selected" hidden><div><strong id="journal-selected-name"></strong><span id="journal-selected-code"></span></div><small id="journal-selected-source"></small></div>
+                        <button type="button" class="dj-link" id="journal-manual-toggle" aria-expanded="false" aria-controls="journal-manual-fields">找不到標的？手動輸入</button>
+                        <div id="journal-manual-fields" class="dj-fields" hidden>
+                            <label class="dj-field">股票代號<input name="stock_code" maxlength="7" pattern="[0-9]{4,6}[A-Za-z]?" placeholder="0050" autocomplete="off"></label>
+                            <label class="dj-field">股票名稱<input name="stock_name" maxlength="50" placeholder="股票或 ETF 名稱"></label>
+                            <p class="dj-small dj-wide">手動資料不會經市場清單核對，請確認名稱與代號。</p>
+                        </div>
+                    </div>
+                    <section class="dj-quote-card" id="journal-quote-card" aria-label="最近收盤參考價" hidden>
+                        <div class="dj-context-head"><div><span>最近取得收盤價</span><strong id="journal-quote-value">—</strong></div>
+                            <button type="button" class="dj-btn secondary" id="journal-quote-retry">↻ 重查</button></div>
+                        <p id="journal-quote-meta" class="dj-small" role="status">查詢中…</p>
+                        <div class="dj-quote-actions"><button type="button" class="dj-btn secondary" id="journal-quote-fill" hidden>帶入參考價</button><p id="journal-quote-note" class="dj-small"></p></div>
+                    </section>
+                    <section id="journal-position-card" class="dj-position-card" aria-label="交易時點持股" hidden>
+                        <div class="dj-context-head"><strong>交易前持股</strong><span id="journal-position-date" class="dj-small"></span></div>
+                        <div class="dj-position-stats">
+                            <div><span>持有股數</span><strong id="journal-held-qty">—</strong></div>
+                            <div><span>平均成本（元／股）</span><strong id="journal-held-avg">—</strong></div>
+                        </div>
+                        <p id="journal-position-note" class="dj-small" role="status"></p>
+                    </section>
+                    <div class="dj-fields dj-trade-fields">
+                        <label class="dj-field">每股成交價（元）<input name="unit_price" autocomplete="off" inputmode="decimal" maxlength="16" pattern="[0-9]{1,9}(\.[0-9]{1,6})?" placeholder="例如 85.5" required></label>
+                        <label class="dj-field">成交股數（股）<input type="number" name="quantity" autocomplete="off" min="1" max="1000000000" step="1" placeholder="例如 100" required></label>
+                    </div>
+                    <div class="dj-quantity-actions" id="journal-quantity-actions" hidden>
+                        <button type="button" class="dj-btn secondary" id="journal-half">賣出一半</button>
+                        <button type="button" class="dj-btn secondary" id="journal-all">全部賣出</button>
+                    </div>
+                    <div class="dj-amount"><div><span>成交金額</span><small>每股價格 × 股數，未含費用</small></div><strong id="journal-trade-amount" aria-live="polite">—</strong></div>
+
+                    <section id="journal-preview-card" class="dj-preview-card" aria-label="交易試算" hidden>
+                        <div class="dj-context-head"><strong>賣出試算</strong><span class="dj-small">未儲存</span></div>
+                        <p id="journal-preview-status" class="dj-small" role="status"></p>
+                        <div id="journal-preview-values" hidden>
+                            <div class="dj-preview-line"><span>賣出部位成本</span><strong id="journal-sale-cost">—</strong></div>
+                            <div class="dj-preview-line dj-preview-emphasis"><span>預估已實現損益</span><strong id="journal-sale-profit">—</strong></div>
+                            <div class="dj-preview-line"><span>預估報酬率</span><strong id="journal-sale-return">—</strong></div>
+                            <div class="dj-preview-line"><span>交易後剩餘股數</span><strong id="journal-after-qty">—</strong></div>
+                        </div>
+                        <p class="dj-small">依日誌移動加權平均成本；未含手續費、交易稅、股利及公司行動調整。</p>
+                    </section>
+                    <details class="dj-optional" id="journal-optional">
+                        <summary><span>投資策略與交易理由 <small>選填</small></span><span id="journal-optional-state" class="dj-optional-state">點選提示詞</span></summary>
+                        <div class="dj-optional-body">
+                    <div class="dj-choice-group">
+                        <label for="journal-strategy-input" class="dj-field-label">投資策略 <small>選填</small></label>
+                        <div id="journal-strategies" class="dj-chips" aria-label="常用策略"></div>
+                        <input name="strategy" id="journal-strategy-input" maxlength="100" placeholder="點選策略，或自行輸入">
+                    </div>
+                    <div class="dj-choice-group">
+                        <label for="journal-reason-input" class="dj-field-label">交易理由 <small>選填，可複選</small></label>
+                        <p class="dj-small">點選符合自己實際情況的理由，也可直接修改文字。</p>
+                        <div class="dj-chips" id="journal-reasons" aria-label="常用交易理由"></div>
+                        <textarea name="reason" id="journal-reason-input" rows="2" maxlength="1000" placeholder="例如：依照原先的定期投入計畫"></textarea>
+                    </div>
+                    <details class="dj-reflection" id="journal-reflection">
+                        <summary>補充交易反思（選填）</summary>
+                        <label class="dj-field">備註與反思
+                            <textarea name="note" rows="3" maxlength="2000" placeholder="當時的決策依據是什麼？有沒有與原先計畫不同的地方？"></textarea>
+                        </label>
+                    </details>
+                        </div>
+                    </details>
+                    </div>
+                    <div class="dj-drawer-footer">
+                        <p id="journal-status" role="status" aria-live="polite"></p>
+                        <button type="button" id="journal-reconcile" class="dj-btn secondary" hidden>先重新整理紀錄以確認</button>
+                        <div class="dj-actions">
+                            <button type="button" id="journal-cancel" class="dj-btn secondary">取消</button>
+                            <button type="submit" id="journal-save" class="dj-btn primary">儲存交易</button>
+                        </div>
+                    </div>
+                </form>
+            </dialog>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='js/journal.js', v='trade-context-1') }}"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: #f3f6f8;
+    color: #223745;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 460px;
+}
+
+.auth-brand {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-brand h1 {
+    color: #095b63;
+    font-size: 38px;
+    margin: 0 0 12px;
+    letter-spacing: -1px;
+}
+
+.auth-brand p {
+    color: #708591;
+    font-size: 15px;
+}
+
+.auth-card {
+    background: #fff;
+    padding: 38px;
+    border: 1px solid #e2e8ec;
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(9, 91, 99, 0.06);
+}
+
+.auth-card h2 {
+    margin: 0 0 12px;
+    color: #095b63;
+    font-size: 25px;
+}
+
+.description {
+    color: #81919c;
+    font-size: 14px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 20px 0 10px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d5dfe4;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background: #fafbfc;
+}
+
+input:focus {
+    border-color: #108780;
+    box-shadow: 0 0 0 3px rgba(16, 135, 128, 0.10);
+}
+
+button {
+    width: 100%;
+    margin-top: 28px;
+    border: 0;
+    border-radius: 9px;
+    padding: 15px;
+    font-size: 16px;
+    background: #095b63;
+    color: #fff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #108780;
+}
+
+small {
+    display: block;
+    margin-top: 8px;
+    color: #81919c;
+    font-size: 12px;
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 14px;
+    color: #758793;
+}
+
+.auth-switch a {
+    color: #108780;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-error {
+    padding: 14px;
+    border-radius: 8px;
+    background: #fceeee;
+    color: #ad4040;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.account-info {
+    background: #f3f6f8;
+    padding: 24px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.account-info p {
+    color: #71808e;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.account-info strong {
+    font-size: 16px;
+    color: #095b63;
+}
+
+.account-info .success {
+    color: #16815b;
+}
+
+footer {
+    text-align: center;
+    font-size: 12px;
+    color: #8c9ba4;
+    margin-top: 28px;
+}

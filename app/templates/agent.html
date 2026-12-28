@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>AI 研究助理｜StockLens AI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/agent-tasks.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/agent-research.css') }}?v=20261225-tested-v4">
+</head>
+
+<body class="agent-research-page">
+
+    <aside class="sidebar">
+        <h2>StockLens AI</h2>
+        <p class="subtitle">智慧投資研究助理</p>
+
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-item">
+                投資總覽
+            </a>
+
+            <a href="{{ url_for('market.market_page') }}"
+            class="nav-item">
+                股票與 ETF 探索
+            </a>
+
+            <a href="{{ url_for('journal.journal_page') }}"
+            class="nav-item">投資決策日誌</a>
+
+            <a href="{{ url_for('agent_page') }}"
+               class="nav-item active"
+               aria-current="page">
+                AI 研究助理
+            </a>
+
+            <a href="{{ url_for('radar.radar_page') }}" class="nav-item">投資雷達</a>
+            <a href="{{ url_for('reports.report_page') }}" class="nav-item" data-agent-report-link>投資學習報告</a>
+        </nav>
+        {% include "sidebar_account.html" %}
+    </aside>
+
+    <main class="main-content agent-layout">
+
+        <header class="research-page-header">
+            <div>
+                <h1>AI 研究助理</h1>
+                <p>查詢市場資料、回顧投資決策，並理解背後的數據。</p>
+            </div>
+            <button type="button" id="historyToggle" class="history-toggle" aria-controls="conversationHistory" aria-expanded="false">研究紀錄</button>
+        </header>
+        <div class="research-workspace">
+            <aside id="conversationHistory" class="conversation-history" aria-label="歷史研究對話">
+                <div class="history-heading">
+                    <h2>研究紀錄</h2>
+                    <button type="button" id="historyClose" class="history-close" aria-label="收合研究紀錄">收合</button>
+                </div>
+                <button type="button" id="newChatButton" class="new-chat-btn">＋ 新對話</button>
+                <label class="history-search-label" for="historySearch">搜尋研究紀錄</label>
+                <input type="search" id="historySearch" placeholder="股票代號、名稱或問題" autocomplete="off" maxlength="200">
+                <p id="historyStatus" class="history-status" role="status">正在讀取…</p>
+                <button type="button" id="historyRefresh" class="history-refresh" hidden>重新讀取</button>
+                <div id="conversationList" class="conversation-list" aria-label="歷史對話清單"></div>
+                <p class="history-note">對話儲存在目前登入帳號。</p>
+            </aside>
+
+        <section class="agent-panel">
+
+            <div class="agent-header">
+                <div class="agent-heading">
+                    <h2 id="conversationTitle">新研究對話</h2>
+                    <p>Gemini × n8n</p>
+                </div>
+
+                <div class="conversation-actions">
+                    <span id="agentConversationStatus" class="agent-conversation-status" role="status">準備研究</span>
+                    <div class="conversation-management">
+                        <button type="button" id="renameConversation" disabled>改名</button>
+                        <button type="button" id="deleteConversation" disabled>刪除</button>
+                    </div>
+                </div>
+            </div>
+
+            <section class="research-toolbar" aria-label="研究功能">
+                <div class="research-toolbar-heading">
+                    <h3>研究功能</h3>
+                    <span>選擇功能，或直接輸入問題</span>
+                </div>
+            <div class="research-task-grid">
+                <button type="button" class="research-task" data-task="quote" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>最近收盤價</strong>
+                    <span>每日行情與資料日期</span>
+                </button>
+
+                <button type="button"
+                        class="research-task"
+                        data-task="stock" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>個股研究</strong>
+                    <span>收盤價、基本面、技術面</span>
+                </button>
+
+                <button type="button"
+                        class="research-task"
+                        data-task="compare" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>股票與 ETF 比較</strong>
+                    <span>報酬率、風險與比較圖表</span>
+                </button>
+
+                <button type="button"
+                        class="research-task"
+                        data-task="portfolio" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>持股健檢</strong>
+                    <span>持股明細與資產配置</span>
+                </button>
+
+                <button type="button" class="research-task" data-task="learning" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>投資學習報告</strong>
+                    <span>本月交易與反思</span>
+                </button>
+                <button type="button" class="research-shortcut prompt-btn"
+                        data-prompt="請查詢我的投資雷達已儲存的追蹤條件、上次檢查結果及資料日期。">
+                    <strong>投資雷達</strong>
+                    <span>已儲存的追蹤條件</span>
+                </button>
+                <button type="button" class="research-task" data-task="calc" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>金融計算</strong>
+                    <span>成本、市值與報酬率</span>
+                </button>
+                <button type="button" class="research-task" data-task="condition" aria-pressed="false" aria-controls="researchWorkbench">
+                    <strong>投資條件驗證</strong>
+                    <span>單次查驗價格與指標</span>
+                </button>
+            </div>
+
+            </section>
+
+            <section id="researchWorkbench" class="research-workbench research-tool-view" aria-label="研究工具操作區" hidden>
+                <div class="research-view-heading">
+                    <button type="button" id="closeResearchWorkbench">← 返回對話</button>
+                </div>
+            <form id="researchTaskForm"
+                class="research-task-form"
+                hidden>
+
+                <div class="research-form-heading">
+                    <h3 id="researchTaskTitle"></h3>
+                    <button type="button" id="closeResearchForm" class="research-text-button">關閉</button>
+                </div>
+
+                <p id="researchTaskHelp" class="research-task-help"></p>
+                <div id="researchScopeField" hidden>
+                    <label for="researchScope">研究內容</label>
+                    <select id="researchScope">
+                        <option value="full">完整個股研究</option>
+                        <option value="fundamentals">只查基本面</option>
+                        <option value="technical">只查技術面</option>
+                    </select>
+                </div>
+                <div id="researchPriceModeField" hidden>
+                    <label for="researchPriceMode">計算使用價格</label>
+                    <select id="researchPriceMode">
+                        <option value="manual">自行輸入價格</option>
+                        <option value="latest">最近公布收盤價</option>
+                    </select>
+                </div>
+                <div id="researchStockA">
+                    <label for="researchCodeA">股票名稱或代號</label>
+
+                    <input id="researchCodeA"
+                           type="text"
+                           placeholder="例如 台積電、2330"
+                           autocomplete="off"
+                           maxlength="40">
+
+                    <div id="researchResultsA"
+                         class="research-stock-results"
+                         hidden></div>
+
+                    <p id="researchSelectedA"
+                       class="research-stock-selected"
+                       aria-live="polite"
+                       hidden></p>
+                </div>
+
+                <div id="researchStockB" hidden>
+                    <label for="researchCodeB">比較標的</label>
+
+                    <input id="researchCodeB"
+                           type="text"
+                           placeholder="例如 元大台灣50、0050"
+                           autocomplete="off"
+                           maxlength="40">
+
+                    <div id="researchResultsB"
+                         class="research-stock-results"
+                         hidden></div>
+
+                    <p id="researchSelectedB"
+                       class="research-stock-selected"
+                       aria-live="polite"
+                       hidden></p>
+                </div>
+
+                <div id="researchPeriodField">
+                    <label for="researchPeriod">分析期間</label>
+                    <select id="researchPeriod">
+                        <option value="1 個月">近 1 個月</option>
+                        <option value="3 個月" selected>近 3 個月</option>
+                        <option value="6 個月">近 6 個月</option>
+                        <option value="1 年">近 1 年</option>
+                    </select>
+                </div>
+
+                <div id="researchQuantityField" hidden>
+                    <label for="researchQuantity">持股股數（股，非張）</label>
+                    <input id="researchQuantity" inputmode="numeric" maxlength="10" placeholder="例如 100">
+                </div>
+                <div id="researchCostField" hidden>
+                    <label for="researchCost">平均每股成本（元）</label>
+                    <input id="researchCost" inputmode="decimal" maxlength="16" placeholder="例如 50.25">
+                </div>
+                <div id="researchCurrentPriceField" hidden>
+                    <label for="researchCurrentPrice">比較每股價格（元）</label>
+                    <input id="researchCurrentPrice" inputmode="decimal" maxlength="16" placeholder="例如 60">
+                </div>
+                <div id="researchMetricField" hidden>
+                    <label for="researchMetric">驗證指標</label>
+                    <select id="researchMetric">
+                        <option value="close_price">最近收盤價（元）</option>
+                        <option value="period_return_pct">區間價格報酬率（%）</option>
+                        <option value="ma20_gap_pct">相對 MA20 乖離率（%）</option>
+                    </select>
+                </div>
+                <div id="researchOperatorField" hidden>
+                    <label for="researchOperator">比較條件</label>
+                    <select id="researchOperator">
+                        <option value="lt">低於</option>
+                        <option value="lte">小於或等於</option>
+                        <option value="gt">高於</option>
+                        <option value="gte">大於或等於</option>
+                    </select>
+                </div>
+                <div id="researchThresholdField" hidden>
+                    <label for="researchThreshold">門檻（元或百分比數值）</label>
+                    <input id="researchThreshold" inputmode="decimal" maxlength="25" placeholder="例如 80 或 -5">
+                </div>
+                <div id="researchLearningPeriodField" hidden>
+                    <label for="researchLearningPeriod">報告期間</label>
+                    <select id="researchLearningPeriod">
+                        <option value="month">本月</option>
+                        <option value="previous">上月</option>
+                        <option value="quarter">近三個月</option>
+                    </select>
+                </div>
+                <p id="researchTaskStatus" role="status"></p>
+
+                <button type="submit"
+                        class="research-start-button">
+                    帶入 AI 研究問題
+                </button>
+
+            </form>
+            <div id="comparisonResult"
+                class="comparison-result"
+                hidden>
+
+                <div class="research-form-heading">
+                    <h2>股票與 ETF 量化比較</h2>
+                    <button type="button" id="closeComparison" class="research-text-button">關閉</button>
+                </div>
+
+                <p id="comparisonStatus" role="status"></p>
+
+                <div id="comparisonContent" hidden>
+
+                    <h3>累計價格漲跌幅（%）</h3>
+
+                    <p class="comparison-hint">
+                        以比較期間首日收盤價為基準，不含股息。
+                        0% 代表與期初價格相同。
+                    </p>
+
+                    <p id="comparisonChartNotice" class="comparison-hint" role="status" hidden></p>
+                    <div id="comparisonChart"></div>
+
+                    <div class="comparison-table-wrap">
+                        <table class="comparison-table">
+
+                            <thead>
+                                <tr>
+                                    <th>分析指標</th>
+                                    <th id="comparisonNameA"></th>
+                                    <th id="comparisonNameB"></th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="comparisonRows"></tbody>
+
+                        </table>
+                    </div>
+
+                    <p id="comparisonNote"
+                    class="comparison-hint"></p>
+
+                </div>
+
+            </div>
+
+            </section>
+
+            <div id="chatMessages" class="chat-messages"
+                 role="log" aria-live="polite">
+
+                <div class="message assistant-message">
+                    <div class="message-label">StockLens AI</div>
+                    <div class="message-content">想研究哪個投資問題？你可以直接輸入股票代號與問題，也可以點選上方的研究功能。</div>
+                </div>
+
+            </div>
+
+            <div class="latest-message-bar" id="latestMessageBar" hidden>
+                <button type="button" id="jumpLatest">前往最新訊息 ↓</button>
+            </div>
+            <div class="agent-composer">
+
+
+                <div class="quick-prompts" aria-label="常用研究問題">
+                    <button type="button" class="prompt-btn" data-prompt="請查詢 0050 最近可取得的收盤價與資料日期。">查詢收盤價</button>
+                    <button type="button" class="prompt-btn" data-prompt="幫我整理上個月投資學習報告。">上月回顧</button>
+                    <button type="button" class="prompt-btn" data-prompt="請用簡單例子解釋本益比、EPS 與 ROE 的意義。">了解金融指標</button>
+                </div>
+            <form id="chatForm"
+                class="chat-input-area"
+                data-csrf-token="{{ csrf_token }}">
+                <textarea id="chatInput"
+                          placeholder="輸入投資問題，例如：0050 最近一次收盤價是多少？"
+                          aria-label="投資問題"
+                          maxlength="2000"
+                          rows="2"
+                          required></textarea>
+
+                <button id="sendButton" type="submit"
+                        disabled>
+                    送出
+                </button>
+
+            </form>
+
+                <div class="agent-composer-meta">
+                    <span>Enter 送出 · Shift + Enter 換行</span>
+                    <span id="agentInputCount">0 / 2000</span>
+                </div>
+                <p class="agent-disclaimer">市場資料以實際來源日期為準 · 僅供研究與學習</p>
+            </div>
+
+        </section>
+
+        </div>
+
+    </main>
+
+<script src="{{ url_for('static', filename='js/agent-research-ui.js') }}?v=20261225-tested-v4"></script>
+<script src="{{ url_for('static', filename='js/agent-tasks.js') }}?v=20261225-tested-v4"></script>
+<script src="{{ url_for('static', filename='js/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/agent-stock-search.js') }}?v=20261225-tested-v4"></script>
+</body>
+</html>

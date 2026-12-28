@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資雷達 | StockLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/radar.css', v='general5') }}">
+</head>
+<body class="radar-body">
+    <aside class="sidebar">
+        <h2>StockLens AI</h2>
+        <p class="subtitle">智慧投資研究助理</p>
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-item">投資總覽</a>
+            <a href="{{ url_for('market.market_page') }}" class="nav-item">股票與 ETF 探索</a>
+            <a href="{{ url_for('journal.journal_page') }}" class="nav-item">投資決策日誌</a>
+            <a href="{{ url_for('agent_page') }}" class="nav-item">AI 研究助理</a>
+            <a href="{{ url_for('radar.radar_page') }}" class="nav-item active" aria-current="page">投資雷達</a>
+            <a href="{{ url_for('reports.report_page') }}" class="nav-item">投資學習報告</a>
+        </nav>
+        {% include "sidebar_account.html" %}
+    </aside>
+
+    <main class="main-content radar-page" id="radar-app"
+          data-url="{{ url_for('radar.list_rules') }}"
+          data-refresh-url="{{ url_for('radar.refresh_all_rules') }}"
+          data-state-url="{{ url_for('radar.radar_market_state') }}"
+          data-search-url="{{ url_for('market.market_search') }}"
+          data-login-url="{{ url_for('auth.login') }}"
+          data-csrf-token="{{ csrf_token }}">
+
+        <header class="radar-header">
+            <div>
+                <h1>投資雷達</h1>
+                <p>掌握追蹤條件與個股歷史行情。</p>
+            </div>
+            <div class="radar-header-actions"><button type="button" id="radar-refresh-all" class="radar-secondary">↻ 更新全部</button><button type="button" id="radar-open" class="radar-primary">＋ 新增追蹤</button></div>
+        </header>
+
+        <section class="radar-stats" aria-label="追蹤摘要">
+            <article><span>追蹤條件</span><strong id="radar-count-total">—</strong></article>
+            <article><span>已達成</span><strong class="radar-positive" id="radar-count-met">—</strong></article>
+            <article><span>尚未達成</span><strong id="radar-count-not-met">—</strong></article>
+            <article><span>待確認</span><strong id="radar-count-pending">—</strong></article>
+        </section>
+
+        <div class="radar-layout">
+            <section class="radar-panel">
+                <div class="radar-panel-heading">
+                    <div>
+                        <h2>我的追蹤清單</h2>
+                        <p>儲存後自動檢查</p>
+                    </div>
+                    <div class="radar-filter-wrap">
+                        <label class="radar-visually-hidden" for="radar-filter">篩選條件</label>
+                        <select id="radar-filter">
+                            <option value="all">全部條件</option>
+                            <option value="met">已達成</option>
+                            <option value="not_met">尚未達成</option>
+                            <option value="pending">待確認</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="radar-list" aria-live="polite">
+                    <p class="radar-empty">正在讀取追蹤清單…</p>
+                </div>
+                <div id="radar-feedback" class="radar-feedback" role="status" aria-live="polite"></div>
+            </section>
+
+            <section class="radar-panel radar-state-panel" aria-labelledby="radar-state-title">
+                <div class="radar-panel-heading radar-state-heading">
+                    <div><h2 id="radar-state-title">個股市場狀態</h2><p>與同一標的歷史行情比較</p></div>
+                    <button id="radar-state-retry" type="button" class="radar-secondary" hidden>↻ 重查</button>
+                </div>
+                <div class="radar-market-controls">
+                    <div>
+                        <label for="radar-state-stock">已追蹤標的</label>
+                        <select id="radar-state-stock" disabled><option value="">尚無追蹤標的</option></select>
+                    </div>
+                    <div class="radar-market-search">
+                        <label for="radar-state-query">查詢其他標的</label>
+                        <input id="radar-state-query" placeholder="股票名稱或代號" autocomplete="off" maxlength="50">
+                        <div id="radar-state-suggestions" class="radar-suggestions"></div>
+                    </div>
+                </div>
+                <div id="radar-state-summary" class="radar-market-summary" hidden>
+                    <div>
+                        <p id="radar-state-name" class="radar-market-name"></p>
+                        <p id="radar-state-info" class="radar-meta" role="status"></p>
+                    </div>
+                    <div class="radar-market-quote"><small>收盤價</small><strong id="radar-state-price">—</strong></div>
+                    <div class="radar-market-track">
+                        <span id="radar-state-tracking" class="radar-track-status" role="status"></span>
+                        <button type="button" id="radar-track-selected" class="radar-primary">＋ 追蹤這檔</button>
+                    </div>
+                </div>
+                <div class="radar-market-detail">
+                    <div class="radar-chart-area">
+                        <div id="radar-chart" hidden role="img" aria-label="五軸歷史百分位雷達圖"></div>
+                        <div id="radar-partial-chart" hidden aria-live="polite"></div>
+                        <div id="radar-state-empty" class="radar-empty" role="status">選擇股票或 ETF 後查看市場狀態。</div>
+                    </div>
+                    <div id="radar-axes"></div>
+                </div>
+                <p class="radar-hint radar-state-footnote">百分位為同一標的歷史相對位置，非股票評分或買賣建議。僅使用今天以前的有效收盤資料。</p>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="radar-dialog" class="radar-page radar-dialog" aria-labelledby="radar-dialog-title">
+        <div class="radar-panel-heading">
+            <div><h2 id="radar-dialog-title">新增追蹤</h2><p>設定自己想觀察的事情</p></div>
+            <button type="button" id="radar-close" class="radar-secondary" aria-label="關閉">×</button>
+        </div>
+                <form id="radar-form">
+                    <label for="radar-stock-query">股票或 ETF 名稱／代號</label>
+                    <input id="radar-stock-query" type="text" maxlength="50"
+                           autocomplete="off" placeholder="例如：台積電、0050" required>
+                    <div id="radar-suggestions" class="radar-suggestions" aria-label="搜尋結果"></div>
+                    <div id="radar-selected" class="radar-selected" role="status"></div>
+
+                    <fieldset class="radar-choices">
+                        <legend>我想追蹤什麼？</legend>
+                        <label><input type="radio" name="metric" value="close_price" checked><span>價格有沒有到我的目標？</span></label>
+                        <label><input type="radio" name="metric" value="period_return_pct"><span>這段時間上漲或下跌多少？</span></label>
+                        <label><input type="radio" name="metric" value="ma20_gap_pct"><span>股價比近期平均高還是低？</span></label>
+                    </fieldset>
+
+                    <label for="radar-operator" id="radar-op-label">我想知道價格是否…</label>
+                    <select id="radar-operator" required></select>
+
+                    <div id="radar-period-wrap" hidden>
+                        <label for="radar-period">追蹤期間</label>
+                        <select id="radar-period"><option value="">請選擇期間</option>
+                            <option value="1mo">近 1 個月</option>
+                            <option value="3mo">近 3 個月</option>
+                            <option value="6mo">近 6 個月</option>
+                            <option value="1y">近 1 年</option>
+                        </select>
+                    </div>
+                    <div id="radar-threshold-wrap">
+                        <label for="radar-threshold" id="radar-threshold-label">目標金額（元）</label>
+                        <input id="radar-threshold" type="number" min="0.01" max="1000000000000" step="0.0001"
+                               placeholder="請輸入你的目標數值">
+                    </div>
+                    <p id="radar-hint" class="radar-hint"></p>
+                    <div id="radar-preview" class="radar-preview" aria-live="polite"></div>
+                    <div id="radar-form-error" class="radar-form-error" role="alert"></div>
+                    <button type="submit" class="radar-primary radar-full" id="radar-submit">儲存並自動檢查</button>
+                </form>
+    </dialog>
+    <script defer src="{{ url_for('static', filename='js/vendor/radar-echarts.min.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/radar.js', v='general5') }}"></script>
+</body>
+</html>

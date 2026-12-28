@@ -1,0 +1,23 @@
+{% if current_user %}
+<div class="sidebar-account">
+
+    <div class="sidebar-account-name">
+        {{ current_user["display_name"] }}
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <button type="submit"
+                class="sidebar-logout-button">
+            登出帳號
+        </button>
+
+    </form>
+
+</div>
+{% endif %}

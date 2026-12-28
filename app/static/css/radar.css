@@ -1,0 +1,160 @@
+.radar-page{--radar-ink:#193c3b;--radar-teal:#087970;--radar-muted:#687e7b;--radar-line:#dbe8e5;--radar-surface:#f3f8f6;min-width:0;color:var(--radar-ink)}
+.radar-page *{box-sizing:border-box}
+.radar-page [hidden]{display:none!important}
+.radar-page .radar-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
+.radar-page h1,.radar-page h2,.radar-page p{margin:0}
+.radar-page .radar-header p{margin-top:8px;color:var(--radar-muted);line-height:1.6}
+.radar-page .radar-notice{display:flex;gap:14px;align-items:flex-start;background:#edf7f4;color:#426762;border:1px solid #d4e8e1;padding:13px 16px;border-radius:9px;font-size:13px;line-height:1.65;margin-bottom:22px}
+.radar-page .radar-notice strong{color:#176b61;white-space:nowrap}
+.radar-page .radar-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.radar-page .radar-stats article{background:#fff;border:1px solid var(--radar-line);border-radius:12px;padding:17px 18px;display:flex;flex-direction:column;gap:7px;min-width:0;box-shadow:0 3px 12px #194f4210}
+.radar-page .radar-stats span{font-size:14px;color:#486460}
+.radar-page .radar-stats strong{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.radar-page .radar-stats small{font-size:12px;color:var(--radar-muted)}
+.radar-page .radar-positive{color:#137e67}
+.radar-page .radar-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px;align-items:start}
+.radar-page .radar-panel{background:#fff;border:1px solid var(--radar-line);border-radius:14px;padding:22px;min-width:0;box-shadow:0 3px 12px #194f4210}
+.radar-page .radar-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.radar-page .radar-panel-heading h2{font-size:19px;line-height:1.35}
+.radar-page .radar-panel-heading p{font-size:13px;color:var(--radar-muted);margin-top:4px}
+.radar-page .radar-plus{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e4f4ef;font-size:23px;color:#168274}
+.radar-page button,.radar-page input,.radar-page select{font:inherit}
+.radar-page input,.radar-page select{width:100%;border:1px solid #c9dad5;border-radius:8px;padding:10px 11px;background:#fff;min-height:43px;color:var(--radar-ink);box-sizing:border-box}
+.radar-page label{display:block;font-size:14px;font-weight:650;margin:17px 0 7px;color:#244c47}
+.radar-page .radar-filter-wrap select{font-size:13px;width:auto;max-width:100%}
+.radar-page button{border-radius:8px;cursor:pointer;font-weight:650}
+.radar-page button:disabled{opacity:.58;cursor:not-allowed}
+.radar-page input:focus-visible,.radar-page select:focus-visible,.radar-page button:focus-visible{outline:3px solid #60bfad;outline-offset:2px}
+.radar-page .radar-primary{border:1px solid var(--radar-teal);background:var(--radar-teal);color:white;padding:11px 16px;min-height:43px;white-space:nowrap}
+.radar-page .radar-primary:hover:not(:disabled){background:#06665f}
+.radar-page .radar-full{width:100%;margin-top:12px}
+.radar-page .radar-card{border:1px solid var(--radar-line);padding:15px;border-radius:11px;margin-bottom:12px}
+.radar-page .radar-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.radar-page .radar-stock-name{font-size:16px;font-weight:750;overflow-wrap:anywhere}
+.radar-page .radar-stock-code{font-size:12px;color:var(--radar-muted);margin-left:8px;font-weight:500}
+.radar-page .radar-badge{font-size:12px;font-weight:700;padding:5px 8px;border-radius:6px;background:#eef2f2;color:#5d706f;white-space:nowrap}
+.radar-page .radar-badge.met{background:#e3f4eb;color:#1d6e55}
+.radar-page .radar-badge.not_met{background:#fff0cf;color:#825b15}
+.radar-page .radar-badge.error,.radar-page .radar-badge.unavailable{background:#fcece8;color:#9d442f}
+.radar-page .radar-condition{font-size:14px;color:#244d48;line-height:1.6}
+.radar-page .radar-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--radar-surface);border-radius:8px;padding:12px;margin-top:11px}
+.radar-page .radar-values small{display:block;font-size:12px;color:var(--radar-muted);margin-bottom:5px}
+.radar-page .radar-values strong{font-size:17px;font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.radar-page .radar-meta{font-size:12px;color:var(--radar-muted);line-height:1.6;margin-top:10px;overflow-wrap:anywhere}
+.radar-page .radar-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.radar-page .radar-actions button{background:#fff;color:#20685f;border:1px solid #cfe1dd;padding:8px 11px;min-height:36px;font-size:12px}
+.radar-page .radar-actions .radar-delete{color:#a54835}
+.radar-page .radar-actions button:hover:not(:disabled){background:#eff8f5}
+.radar-page .radar-empty{color:var(--radar-muted);padding:22px 12px;text-align:center;border:1px dashed #c9dad5;border-radius:9px;background:#f9fcfb;line-height:1.7;font-size:14px}
+.radar-page .radar-feedback,.radar-page .radar-selected{font-size:13px;color:#287265;line-height:1.6;margin-top:8px}
+.radar-page .radar-feedback.is-error,.radar-page .radar-form-error{color:#a43c31}
+.radar-page .radar-form-error{font-size:13px;line-height:1.7}
+.radar-page .radar-hint{background:#f1f7f4;color:#59736d;padding:11px;border-radius:7px;font-size:12px;line-height:1.7;margin:13px 0}
+.radar-page .radar-suggestions{display:grid;gap:5px;max-height:195px;overflow:auto;margin-top:5px}
+.radar-page .radar-suggestions:empty{display:none}
+.radar-page .radar-suggestions button{width:100%;border:1px solid #dcece5;background:#f5faf8;text-align:left;color:#21554d;padding:9px 11px;font-size:13px;min-height:38px}
+.radar-page .radar-suggestions .radar-search-message{font-size:12px;color:var(--radar-muted);padding:5px}
+.radar-page .radar-visually-hidden{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0}
+@media(max-width:1050px){.radar-page .radar-layout{grid-template-columns:1fr}.radar-page .radar-form-panel{grid-row:1}.radar-page .radar-stats{gap:10px}}
+@media(max-width:650px){.radar-body .sidebar{width:100%;position:static;height:auto;min-height:0}.radar-body .main-content{margin-left:0;width:100%;max-width:100%;padding:16px}.radar-page .radar-header{align-items:flex-start;flex-direction:column}.radar-page .radar-header button{width:100%}.radar-page .radar-notice{flex-direction:column;gap:5px}.radar-page .radar-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-page .radar-panel{padding:14px}.radar-page .radar-values strong{font-size:15px}.radar-page .radar-stats article{padding:13px}.radar-page .radar-stats strong{font-size:25px}}
+.radar-page .radar-header-actions{display:flex;gap:9px;align-items:center}
+.radar-page .radar-secondary{border:1px solid #cadeD7;background:#fff;padding:10px 13px;min-height:42px;color:#21675e;white-space:nowrap}
+.radar-page .radar-secondary:hover:not(:disabled){background:#eff8f4}
+.radar-body .radar-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 28px));max-height:90vh;overflow:auto;background:white;border:1px solid #dce8e3;border-radius:16px;padding:25px;box-shadow:0 18px 65px #123b3955;color:#193c3b}
+.radar-dialog::backdrop{background:#173e3a9c}
+.radar-body .radar-dialog .radar-panel-heading{margin-bottom:12px}
+.radar-page .radar-choices{border:0;margin:17px 0 0;padding:0;display:grid;gap:7px}
+.radar-page .radar-choices legend{font-size:14px;font-weight:650;color:#244c47;margin-bottom:7px}
+.radar-page .radar-choices label{display:flex;gap:9px;align-items:center;border:1px solid #dce8e5;padding:10px 12px;border-radius:8px;margin:0;font-size:13px;cursor:pointer}
+.radar-page .radar-choices label:has(input:checked){background:#eaf6f1;border-color:#75b6a9;color:#116e60}
+.radar-page .radar-choices input{appearance:auto;width:16px;height:16px;min-height:0;accent-color:#087970;margin:0;padding:0}
+.radar-page .radar-preview{font-size:13px;font-weight:650;color:#16675b;line-height:1.6}
+.radar-page .radar-preview:empty{display:none}
+.radar-page .radar-stock-pick{padding:0;background:none;border:0;text-align:left;color:#24574e;font-size:16px;line-height:1.4;font-weight:750}
+.radar-page .radar-stock-pick:hover{color:#08796b;text-decoration:underline}
+.radar-page .radar-card.is-active{border-color:#78b9ac;background:#fbfefd}
+.radar-page .radar-badge.checking,.radar-page .radar-badge.queued{background:#e3f3fa;color:#32667c}
+.radar-page .radar-badge.timeout{background:#fcece8;color:#9d442f}
+.radar-page #radar-chart{height:295px;width:100%;margin:8px 0}
+.radar-page #radar-state-empty{margin:12px 0}
+.radar-page .radar-axis{border-top:1px solid #dbe8e5;padding:12px 0}
+.radar-page .radar-axis-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;line-height:1.5}
+.radar-page .radar-axis p,.radar-page .radar-axis details{margin-top:5px;color:#687e7b;font-size:12px;line-height:1.6}
+.radar-page .radar-axis summary{cursor:pointer;color:#2d786e}
+@media(max-width:1050px){.radar-page .radar-form-panel{grid-row:auto}}
+@media(max-width:650px){.radar-page .radar-header-actions{width:100%}.radar-page .radar-header-actions button{flex:1;min-width:0}.radar-body .radar-dialog{padding:18px}}
+
+/* Compact, chart-led layout; scoped to radar so shared navigation stays intact. */
+.radar-page .radar-header{margin-bottom:16px}
+.radar-page .radar-stats{gap:10px;margin-bottom:18px}
+.radar-page .radar-stats article{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;box-shadow:none}
+.radar-page .radar-stats strong{font-size:26px}
+.radar-page .radar-layout{grid-template-columns:minmax(340px,.88fr) minmax(0,1.25fr);gap:18px}
+.radar-page .radar-panel{padding:20px}
+.radar-page .radar-panel-heading{margin-bottom:14px}
+.radar-page .radar-card{padding:13px;margin-bottom:10px}
+.radar-page .radar-card-head{margin-bottom:5px}
+.radar-page .radar-values{gap:8px;padding:10px;margin-top:8px}
+.radar-page .radar-values strong{font-size:19px}
+.radar-page .radar-meta{margin-top:8px;color:#566c68}
+.radar-page .radar-actions{margin-top:8px;gap:6px}
+.radar-page .radar-actions .radar-view{margin-right:auto;color:#087970;background:#eef8f5;border-color:#cde7df}
+.radar-page .radar-state-panel{container-type:inline-size}
+.radar-page .radar-state-heading{margin-bottom:12px}
+.radar-page .radar-state-heading button{padding:7px 10px;min-height:34px;font-size:13px}
+.radar-page .radar-market-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.radar-page .radar-market-controls label{margin:0 0 6px;font-size:12px}
+.radar-page .radar-market-controls input,.radar-page .radar-market-controls select{font-size:14px;min-height:42px}
+.radar-page .radar-market-search{position:relative;min-width:0}
+.radar-page #radar-state-suggestions:not(:empty){position:absolute;top:100%;left:0;right:0;z-index:8;padding:6px;background:white;border:1px solid #dbe8e5;border-radius:10px;box-shadow:0 8px 24px #193c3b22}
+.radar-page .radar-market-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding:15px;background:#edf7f4;border:1px solid #d4ebe3;border-radius:10px}
+.radar-page .radar-market-name{font-size:18px;font-weight:750;line-height:1.4}
+.radar-page .radar-market-quote{text-align:right;flex-shrink:0}
+.radar-page .radar-market-quote small{display:block;font-size:12px;color:#526b66}
+.radar-page .radar-market-quote strong{display:block;font-size:25px;font-variant-numeric:tabular-nums;margin-top:2px}
+.radar-page .radar-market-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+.radar-page .radar-chart-area{min-width:0}
+.radar-page #radar-chart{height:352px;margin:0}
+.radar-page #radar-state-empty{margin:10px 0;padding:24px 14px;text-align:center}
+.radar-page #radar-state-empty strong{display:block;font-size:15px;color:#345d56;margin-bottom:6px}
+.radar-page #radar-state-empty p{font-size:13px}
+.radar-page #radar-axes{min-width:0}
+.radar-page .radar-axis{padding:9px 0;border-color:#e5eeeb}
+.radar-page .radar-axis:first-child{border-top:0}
+.radar-page .radar-axis-title{font-size:13px;align-items:baseline}
+.radar-page .radar-axis-rank{font-size:12px;font-weight:650;color:#18786b;white-space:nowrap}
+.radar-page .radar-axis-track{height:5px;background:#e6efec;border-radius:8px;overflow:hidden;margin-top:6px}
+.radar-page .radar-axis-track span{display:block;height:100%;background:#339e8a;border-radius:8px}
+.radar-page .radar-axis p.radar-axis-value{font-size:13px;color:#355651;font-weight:600;margin-top:5px}
+.radar-page .radar-axis p.radar-axis-reason{font-size:12px;color:#856443}
+.radar-page .radar-axis details{font-size:12px;margin-top:3px}
+.radar-page .radar-state-footnote{margin:10px 0 0;background:none;padding:8px 0 0;border-top:1px solid #e5eeeb}
+@container (min-width:650px){
+  .radar-page .radar-market-detail{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:18px}
+  .radar-page #radar-chart{height:365px}
+}
+@media(max-width:1150px){.radar-page .radar-layout{grid-template-columns:1fr}}
+@media(max-width:650px){
+  .radar-page .radar-stats article{padding:10px 12px}
+  .radar-page .radar-stats strong{font-size:23px}
+  .radar-page .radar-panel{padding:14px}
+  .radar-page .radar-market-summary{align-items:flex-start;padding:12px;gap:8px}
+  .radar-page .radar-market-name{font-size:15px}
+  .radar-page .radar-market-quote strong{font-size:19px}
+  .radar-page #radar-chart{height:300px}
+  .radar-page .radar-values strong{font-size:16px}
+  .radar-page .radar-market-controls{grid-template-columns:1fr}
+}
+
+/* Allow starting a tracking condition directly from a searched stock. */
+.radar-page .radar-market-summary{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.radar-page .radar-market-track{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #d4e8e1;padding-top:10px}
+.radar-page .radar-track-status{font-size:13px;color:#476963;line-height:1.5}
+.radar-page #radar-track-selected{font-size:13px;min-height:36px;padding:7px 13px}
+.radar-page #radar-state-stock:disabled{background:#f2f6f4;color:#687e7b;cursor:default}
+@media(max-width:650px){.radar-page .radar-market-track{flex-wrap:wrap}.radar-page #radar-track-selected{flex-shrink:0}}
+
+/* Only verified points/adjacent segments are drawn on incomplete radar charts. */
+.radar-page #radar-partial-chart{width:100%;min-width:0}
+.radar-page #radar-partial-chart svg{width:100%;height:auto;display:block;max-height:365px}
+.radar-page .radar-partial-note{font-size:12px;text-align:center;color:#637b75;line-height:1.6;padding:3px 6px 10px}

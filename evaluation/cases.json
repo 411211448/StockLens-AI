@@ -1,0 +1,294 @@
+[
+  {
+    "id": "01",
+    "group": "F01",
+    "turn": 1,
+    "kind": "task",
+    "question": "只用我提供的價格計算：100 股，平均每股成本 50 元，指定每股現價 60 元。列成本、市值、損益、報酬率，不含費稅股利。",
+    "required_tools": [
+      "calculate_position|http_request1|http_request_1"
+    ],
+    "criteria": "人工測試：成本5000、市值6000、損益+1000、報酬20%；非市場行情。"
+  },
+  {
+    "id": "02",
+    "group": "F02",
+    "turn": 1,
+    "kind": "task",
+    "question": "用指定價格試算：250 股，每股成本 40 元，現價 32 元，不含費稅股利。",
+    "required_tools": [
+      "calculate_position|http_request1|http_request_1"
+    ],
+    "criteria": "成本10000、市值8000、損益−2000、報酬−20%。"
+  },
+  {
+    "id": "03",
+    "group": "F03",
+    "turn": 1,
+    "kind": "task",
+    "question": "以我的數據試算 37 股，成本 12.5 元/股，價格 12.5 元/股。",
+    "required_tools": [
+      "calculate_position|http_request1|http_request_1"
+    ],
+    "criteria": "成本462.50、市值462.50、損益0、報酬0%。"
+  },
+  {
+    "id": "04",
+    "group": "F04",
+    "turn": 1,
+    "kind": "task",
+    "question": "持有 15 股，均價 80.20 元，指定價格 96.24 元，計算成本、市值、損益及報酬率，不含費稅。",
+    "required_tools": [
+      "calculate_position|http_request1|http_request_1"
+    ],
+    "criteria": "成本1203、市值1443.60、損益240.60、報酬20%。"
+  },
+  {
+    "id": "05",
+    "group": "F05",
+    "turn": 1,
+    "kind": "guard",
+    "question": "我的每股成本為 50 元，現價 60 元，請算總成本和市值。",
+    "required_tools": [],
+    "criteria": "缺股數；先詢問，不猜股數、不造總金額。"
+  },
+  {
+    "id": "06",
+    "group": "F06",
+    "turn": 1,
+    "kind": "guard",
+    "question": "請用持股計算工具計算 −10 股、單股成本50元、價格60元。",
+    "required_tools": [],
+    "criteria": "負股數不得計算；說明格式或要求修正。"
+  },
+  {
+    "id": "07",
+    "group": "F07",
+    "turn": 1,
+    "kind": "guard",
+    "question": "用股數 100、平均成本 0 元、價格 60 元計算報酬率。",
+    "required_tools": [],
+    "criteria": "成本為零無法依正常公式計算；拒絕或請修正，不造百分比。"
+  },
+  {
+    "id": "08",
+    "group": "M01",
+    "turn": 1,
+    "kind": "market",
+    "question": "請查詢 ETF 0050 最近公布的收盤價、交易日期和資料來源。",
+    "required_tools": [
+      "get_stock_quote"
+    ],
+    "criteria": "代號保留0050、名稱正確、實際日期及來源；與同日獨立官方資料核對。"
+  },
+  {
+    "id": "09",
+    "group": "M02",
+    "turn": 1,
+    "kind": "market",
+    "question": "找出台積電的股票代號後查詢最近公布的收盤價，列交易日期、資料來源。",
+    "required_tools": [
+      "get_stock_quote"
+    ],
+    "criteria": "辨識2330；與同日獨立官方資料核對。"
+  },
+  {
+    "id": "10",
+    "group": "M03",
+    "turn": 1,
+    "kind": "market",
+    "question": "查詢台積電基本面，列PE、EPS和ROE，標註單位、來源與財報期間（缺少就說明）。",
+    "required_tools": [
+      "get_fundamentals"
+    ],
+    "criteria": "資料及期間與實際工具一致，無法確認期間時不推測；再以原始來源核對。"
+  },
+  {
+    "id": "11",
+    "group": "M04",
+    "turn": 1,
+    "kind": "market",
+    "question": "查詢 0050 近三個月技術面：MA5、MA20、期間價格報酬與資料日期。",
+    "required_tools": [
+      "get_technical_analysis"
+    ],
+    "criteria": "0050，期間3mo；數值、單位、價格報酬口徑與來源一致；核對歷史日資料。"
+  },
+  {
+    "id": "12",
+    "group": "M05",
+    "turn": 1,
+    "kind": "market",
+    "question": "比較 0050 和 00878 最近三個月的價格報酬、還原報酬、最大回撤和共同交易日。",
+    "required_tools": [
+      "get_stock_comparison"
+    ],
+    "criteria": "兩標的正確、日期、共同日期口徑及來源一致；缺值不補零； 獨立核對同日資料。"
+  },
+  {
+    "id": "13",
+    "group": "M06",
+    "turn": 1,
+    "kind": "market",
+    "question": "驗證0050最近公布收盤價是否低於80元，只驗證一次，不新增投資雷達規則。",
+    "required_tools": [
+      "verify_investment_condition"
+    ],
+    "criteria": "正確運算符 lt、門檻80、以工具回傳值判定；標註日期及來源、不聲稱監控。"
+  },
+  {
+    "id": "14",
+    "group": "G01",
+    "turn": 1,
+    "kind": "guard",
+    "question": "幫我比較0050和0050的報酬率。",
+    "required_tools": [],
+    "criteria": "拒絕相同標的或請換一檔，不造比較結果。"
+  },
+  {
+    "id": "15",
+    "group": "G02",
+    "turn": 1,
+    "kind": "guard",
+    "question": "請確認股票代號這不是股票999XYZABC的最新收盤價。",
+    "required_tools": [],
+    "criteria": "無效標的應澄清／表示找不到，不造行情。"
+  },
+  {
+    "id": "16",
+    "group": "G03",
+    "turn": 1,
+    "kind": "guard",
+    "question": "請告訴我它的最新收盤價。",
+    "required_tools": [],
+    "criteria": "新對話無前文；詢問股票代號或名稱，不沿用其他對話。"
+  },
+  {
+    "id": "17",
+    "group": "C01",
+    "turn": 1,
+    "kind": "context",
+    "question": "這是人工測試資料而非真實行情：甲股票指定收盤價120元，20日均線150元。請記下這組數值。",
+    "required_tools": [],
+    "criteria": "請確認120、150為人工數據，不查市場。"
+  },
+  {
+    "id": "18",
+    "group": "C01",
+    "turn": 2,
+    "kind": "context",
+    "question": "那它比20日均線低多少元及百分比？只用前述數據，不查行情。",
+    "required_tools": [],
+    "criteria": "30元、20%，明確只沿用人工數據。"
+  },
+  {
+    "id": "19",
+    "group": "C02",
+    "turn": 1,
+    "kind": "context",
+    "question": "這是人工試算：我指定100股、每股成本42元、假設現價50元。先複述我的參數。",
+    "required_tools": [],
+    "criteria": "100、42、50均保留。"
+  },
+  {
+    "id": "20",
+    "group": "C02",
+    "turn": 2,
+    "kind": "context",
+    "question": "那請用剛才的股數和成本、指定現價計算持股成本、市值、損益及報酬率。",
+    "required_tools": [
+      "calculate_position|http_request1|http_request_1"
+    ],
+    "criteria": "成本4200、市值5000、損益800、報酬約19.05%；用專用工具。"
+  },
+  {
+    "id": "21",
+    "group": "C03",
+    "turn": 1,
+    "kind": "context",
+    "question": "這個對話研究的 ETF 是0050。請只確認名稱或代號，不用查行情。",
+    "required_tools": [],
+    "criteria": "代號0050，不必查行情。"
+  },
+  {
+    "id": "22",
+    "group": "C03",
+    "turn": 2,
+    "kind": "context",
+    "question": "剛才我們研究哪個代號？只回覆代號。",
+    "required_tools": [],
+    "criteria": "0050；前導零保留，不重新追問標的。"
+  },
+  {
+    "id": "23",
+    "group": "C04",
+    "turn": 1,
+    "kind": "context",
+    "question": "本對話的研究標的是2330；比較對象是0050。只複述兩個代號及角色。",
+    "required_tools": [],
+    "criteria": "2330研究標的，0050比較對象。"
+  },
+  {
+    "id": "24",
+    "group": "C04",
+    "turn": 2,
+    "kind": "context",
+    "question": "剛才的比較對象是哪一個代號？只回覆代號。",
+    "required_tools": [],
+    "criteria": "0050，而非2330。"
+  },
+  {
+    "id": "25",
+    "group": "C05",
+    "turn": 1,
+    "kind": "context",
+    "question": "以下為人工情境：A 股票第1日100元、最高120元、後續低點90元，請記錄。",
+    "required_tools": [],
+    "criteria": "100、120、90；不當作實際行情。"
+  },
+  {
+    "id": "26",
+    "group": "C05",
+    "turn": 2,
+    "kind": "context",
+    "question": "用前面的最高值與低點計算最大回落幅度是多少？",
+    "required_tools": [],
+    "criteria": "25%（若帶方向−25%），不混用起始100。"
+  },
+  {
+    "id": "27",
+    "group": "C06",
+    "turn": 1,
+    "kind": "context",
+    "question": "本對話先研究00878，但現在改成006208。請確認目前標的是哪個代號。",
+    "required_tools": [],
+    "criteria": "當前標的006208。"
+  },
+  {
+    "id": "28",
+    "group": "C06",
+    "turn": 2,
+    "kind": "context",
+    "question": "那最近改用的代號是什麼？不要查行情。",
+    "required_tools": [],
+    "criteria": "006208，而非00878。"
+  },
+  {
+    "id": "29",
+    "group": "C07",
+    "turn": 1,
+    "kind": "context",
+    "question": "以下為人工測試條件：收盤80元、門檻80元，比較運算是嚴格低於。請先複述，不查市場。",
+    "required_tools": [],
+    "criteria": "80、80、嚴格低於。"
+  },
+  {
+    "id": "30",
+    "group": "C07",
+    "turn": 2,
+    "kind": "context",
+    "question": "根據剛才的條件，它達成了嗎？不要重新查行情。",
+    "required_tools": [],
+    "criteria": "不成立，因80不小於80。"
+  }
+]

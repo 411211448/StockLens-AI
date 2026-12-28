@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>投資總覽 | StockLens AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <h2>StockLens AI</h2>
+        <p class="subtitle">智慧投資研究助理</p>
+
+        <nav>
+            <a href="{{ url_for('index') }}"
+               class="nav-item active">投資總覽</a>
+
+            <a href="{{ url_for('market.market_page') }}"
+               class="nav-item">股票與 ETF 探索</a>
+
+            <a href="{{ url_for('journal.journal_page') }}"
+               class="nav-item">投資決策日誌</a>
+
+            <a href="{{ url_for('agent_page') }}"
+               class="nav-item">AI 研究助理</a>
+
+            <a href="{{ url_for('radar.radar_page') }}" class="nav-item">投資雷達</a>
+            <a href="{{ url_for('reports.report_page') }}" class="nav-item">投資學習報告</a>
+        </nav>
+        {% include "sidebar_account.html" %}
+    </aside>
+
+    <main class="main-content"
+          id="portfolio-dashboard"
+          data-url="{{ url_for('journal.portfolio_summary') }}">
+
+        <header class="dashboard-heading">
+            <div>
+                <h1>投資總覽</h1>
+                <p>掌握個人投資組合與持股績效</p>
+            </div>
+
+            <button id="portfolio-refresh"
+                    class="dashboard-button"
+                    type="button">
+                更新投資組合
+            </button>
+        </header>
+
+        <section class="dashboard-overview">
+
+            <div class="dashboard-overview-heading">
+                <div>
+                    <h2>我的投資組合</h2>
+                    <p id="portfolio-date" class="dashboard-meta">
+                        正在取得交易資料...
+                    </p>
+                </div>
+
+                <a href="{{ url_for('journal.journal_page') }}"
+                   class="dashboard-secondary-button">
+                    管理交易紀錄
+                </a>
+            </div>
+
+            <p id="portfolio-status"
+               class="portfolio-status"
+               role="status">
+                正在載入投資組合...
+            </p>
+
+            <div class="dashboard-stats">
+
+                <article class="dashboard-stat">
+                    <p>持股總市值</p>
+                    <h2 data-metric="market_value">—</h2>
+                    <small>依最近公布收盤價計算</small>
+                </article>
+
+                <article class="dashboard-stat">
+                    <p>持股總成本</p>
+                    <h2 data-metric="holding_cost">—</h2>
+                    <small>移動加權平均成本</small>
+                </article>
+
+                <article class="dashboard-stat">
+                    <p>未實現損益</p>
+                    <h2 data-metric="unrealized_profit">—</h2>
+                    <small>目前市值與持股成本之差</small>
+                </article>
+
+                <article class="dashboard-stat">
+                    <p>投資報酬率</p>
+                    <h2 data-metric="return_rate">—</h2>
+                    <small>目前持股的未實現報酬率</small>
+                </article>
+
+                <article class="dashboard-stat">
+                    <p>累計已實現損益</p>
+                    <h2 data-metric="realized_profit">—</h2>
+                    <small>歷史已賣出交易</small>
+                </article>
+
+                <article class="dashboard-stat">
+                    <p>持股種類</p>
+                    <h2 data-metric="position_count">—</h2>
+                    <small>目前持有股票及 ETF</small>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="dashboard-charts">
+
+            <article class="dashboard-panel">
+                <h2>資產配置</h2>
+                <p class="dashboard-meta">依持股市值計算配置比例</p>
+
+                <div id="allocation-chart"
+                     class="allocation-chart"
+                     hidden>
+                </div>
+
+                <div id="allocation-empty"
+                     class="dashboard-empty">
+                    尚未取得資產配置資料
+                </div>
+            </article>
+
+            <article class="dashboard-panel">
+                <h2>持股績效</h2>
+                <p class="dashboard-meta">比較持股總成本與目前市值</p>
+
+                <div id="portfolio-comparison" hidden>
+
+                    <div class="comparison-item">
+                        <div class="comparison-label">
+                            <span>持股成本</span>
+                            <strong id="comparison-cost">—</strong>
+                        </div>
+
+                        <div class="comparison-track">
+                            <div id="cost-bar"
+                                 class="comparison-bar cost-bar">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="comparison-item">
+                        <div class="comparison-label">
+                            <span>目前市值</span>
+                            <strong id="comparison-value">—</strong>
+                        </div>
+
+                        <div class="comparison-track">
+                            <div id="value-bar"
+                                 class="comparison-bar value-bar">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="comparison-empty"
+                     class="dashboard-empty">
+                    尚未取得完整估值資料
+                </div>
+            </article>
+
+        </section>
+
+        <section class="dashboard-panel">
+
+            <h2>目前持股明細</h2>
+            <p id="holdings-count" class="dashboard-meta">
+                正在取得持股資料...
+            </p>
+
+            <div class="holdings-table-wrap">
+
+                <table class="holdings-table">
+                    <thead>
+                        <tr>
+                            <th>股票</th>
+                            <th>持有股數</th>
+                            <th>平均成本</th>
+                            <th>最近收盤價</th>
+                            <th>持股市值</th>
+                            <th>未實現損益</th>
+                            <th>報酬率</th>
+                            <th>資產占比</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="holdings-rows">
+                    </tbody>
+                </table>
+
+            </div>
+
+            <p id="portfolio-note" class="portfolio-note">
+                資料為每日成交資訊，非盤中即時報價。
+            </p>
+
+        </section>
+
+        <section class="dashboard-panel dashboard-research">
+
+            <div>
+                <h2>AI 研究助理</h2>
+                <p>查詢個股行情、基本面、技術面及金融指標。</p>
+            </div>
+
+            <a href="{{ url_for('agent_page') }}"
+               class="dashboard-button">
+                開啟 AI 研究助理
+            </a>
+
+        </section>
+
+        <footer>StockLens AI｜智慧投資研究平台</footer>
+
+    </main>
+
+    <script defer
+            src="{{ url_for('static', filename='js/echarts.min.js') }}">
+    </script>
+
+    <script defer
+            src="{{ url_for('static', filename='js/dashboard.js') }}">
+    </script>
+
+</body>
+</html>

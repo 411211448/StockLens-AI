@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>會員中心 | StockLens AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <div class="auth-brand">
+            <h1>StockLens AI</h1>
+            <p>智慧投資研究助理</p>
+        </div>
+
+        <section class="auth-card">
+
+            {% if mode == "register" %}
+
+                <h2>建立您的帳號</h2>
+                <p class="description">
+                    開始建立個人化的投資研究紀錄
+                </p>
+
+            {% elif mode == "login" %}
+
+                <h2>歡迎回來</h2>
+                <p class="description">
+                    登入您的 StockLens AI 帳號
+                </p>
+
+            {% else %}
+
+                <h2>會員中心</h2>
+                <p class="description">
+                    您已成功登入
+                </p>
+
+            {% endif %}
+
+
+            {% if error %}
+                <div class="auth-error" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+
+            {% if mode == "account" %}
+
+                <div class="account-info">
+
+                    <p>會員名稱</p>
+                    <strong>{{ user["display_name"] }}</strong>
+
+                    <p>電子郵件</p>
+                    <strong>{{ user["email"] }}</strong>
+
+                    <p>會員狀態</p>
+                    <strong class="success">登入成功</strong>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <button type="submit">登出帳號</button>
+
+                </form>
+
+            {% else %}
+
+                <form method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+
+                    {% if mode == "register" %}
+
+                        <label for="display_name">會員名稱</label>
+
+                        <input id="display_name"
+                               name="display_name"
+                               type="text"
+                               placeholder="請輸入會員名稱"
+                               maxlength="40"
+                               required>
+
+                    {% endif %}
+
+
+                    <label for="email">電子郵件</label>
+
+                    <input id="email"
+                           name="email"
+                           type="email"
+                           placeholder="請輸入電子郵件"
+                           autocomplete="email"
+                           maxlength="254"
+                           required>
+
+
+                    <label for="password">密碼</label>
+
+                    <input id="password"
+                        name="password"
+                        type="password"
+                        placeholder="請輸入密碼"
+                        autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}"
+                        minlength="8"
+                        maxlength="128"
+                        required>
+
+
+                    {% if mode == "register" %}
+
+                        <small>密碼須為 12 至 128 字元</small>
+
+                        <label for="confirm_password">
+                            確認密碼
+                        </label>
+
+                        <input id="confirm_password"
+                               name="confirm_password"
+                               type="password"
+                               placeholder="再次輸入密碼"
+                               autocomplete="new-password"
+                               maxlength="128"
+                               required>
+
+                    {% endif %}
+
+
+                    <button type="submit">
+                        {{ "建立帳號" if mode == "register" else "登入" }}
+                    </button>
+
+                </form>
+
+
+                <div class="auth-switch">
+
+                    {% if mode == "register" %}
+
+                        已經有帳號？
+                        <a href="{{ url_for('auth.login') }}">
+                            立即登入
+                        </a>
+
+                    {% else %}
+
+                        還沒有帳號？
+                        <a href="{{ url_for('auth.register') }}">
+                            立即註冊
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer>
+            StockLens AI｜智慧投資研究平台
+        </footer>
+
+    </main>
+
+</body>
+</html>

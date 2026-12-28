@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資學習報告 | StockLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css', v='1') }}">
+</head>
+<body class="report-body">
+    <aside class="sidebar">
+        <h2>StockLens AI</h2>
+        <p class="subtitle">智慧投資研究助理</p>
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-item">投資總覽</a>
+            <a href="{{ url_for('market.market_page') }}" class="nav-item">股票與 ETF 探索</a>
+            <a href="{{ url_for('journal.journal_page') }}" class="nav-item">投資決策日誌</a>
+            <a href="{{ url_for('agent_page') }}" class="nav-item">AI 研究助理</a>
+            <a href="{{ url_for('radar.radar_page') }}" class="nav-item">投資雷達</a>
+            <a href="{{ url_for('reports.report_page') }}" class="nav-item active" aria-current="page">投資學習報告</a>
+        </nav>
+        {% include "sidebar_account.html" %}
+    </aside>
+    <main class="main-content report-page">
+        <header class="report-header">
+            <div>
+                <h1>投資學習報告</h1>
+                <p>回顧實際交易、觀察自己的策略與紀錄習慣。</p>
+            </div>
+            <a class="report-button secondary" href="{{ url_for('journal.journal_page') }}">前往交易日誌</a>
+        </header>
+        <section class="report-panel report-period" aria-label="選擇報告期間">
+            <div class="report-period-top">
+                <div>
+                    <p class="report-date-label">報告期間</p>
+                    <strong>{{ period.start }} 至 {{ period.end }}</strong>
+                </div>
+                <nav class="report-tabs" aria-label="期間快速選擇">
+                    {% for key, label in [('month','本月'),('previous','上個月'),('quarter','近三個月')] %}
+                    <a href="{{ url_for('reports.report_page',period=key) }}" class="{% if period.key==key %}selected{% endif %}" {% if period.key==key %}aria-current="page"{% endif %}>{{ label }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
+            <form action="{{ url_for('reports.report_page') }}" method="get" class="report-date-form">
+                <input type="hidden" name="period" value="custom">
+                <label>開始日期 <input type="date" name="start" value="{{ period.start }}" max="{{ period.today }}" required></label>
+                <label>結束日期 <input type="date" name="end" value="{{ period.end }}" max="{{ period.today }}" required></label>
+                <button class="report-button secondary" type="submit">套用日期</button>
+            </form>
+        </section>
+        {% if error %}
+        <section class="report-panel report-alert" role="alert">{{ error }}。請重新選擇期間。</section>
+        {% elif report %}
+        {% set s=report.summary %}
+        <div class="report-summary" aria-label="交易摘要">
+            <article class="report-card">
+                <span>交易次數</span><strong>{{ s.total }} <small>筆</small></strong>
+                <p>買進 {{ s.buy_count }} · 賣出 {{ s.sell_count }}</p>
+            </article>
+            <article class="report-card">
+                <span>買進金額</span><strong>{{ s.buy_amount|report_money }} <small>元</small></strong>
+                <p>期間成交總額</p>
+            </article>
+            <article class="report-card">
+                <span>賣出金額</span><strong>{{ s.sell_amount|report_money }} <small>元</small></strong>
+                <p>期間成交總額</p>
+            </article>
+            <article class="report-card">
+                <span>已實現損益</span><strong class="{{ s.profit_state }}">{{ s.realized_profit|report_money }}{% if s.realized_profit is not none %} <small>元</small>{% endif %}</strong>
+                <p>{% if s.cost_warning %}成本資料需核對{% elif s.sell_count==0 %}本期無賣出紀錄{% else %}依移動加權平均成本{% endif %}</p>
+            </article>
+        </div>
+        {% if s.cost_warning %}<div class="report-panel report-alert" role="status">{{ s.cost_warning }}</div>{% endif %}
+        {% if s.total==0 %}
+        <section class="report-panel report-empty">
+            <h2>這段時間還沒有交易紀錄</h2>
+            <p>你可以切換報告期間，或先在投資決策日誌新增紀錄。</p>
+            <a class="report-button" href="{{ url_for('journal.journal_page') }}">新增或查看紀錄</a>
+        </section>
+        {% else %}
+        <div class="report-grid">
+            <section class="report-panel" aria-labelledby="activity-title">
+                <div class="report-section-heading">
+                    <div><h2 id="activity-title">交易活動</h2><p>依日期統計買進與賣出筆數</p></div>
+                    <div class="report-legend"><span><i class="buy"></i>買進</span><span><i class="sell"></i>賣出</span></div>
+                </div>
+                <div class="report-chart" role="list" aria-label="各期間買賣交易次數">
+                    {% for b in report.activity %}
+                    <div class="report-chart-row" role="listitem">
+                        <span class="report-chart-label">{{ b.label }}</span>
+                        <div class="report-chart-track" role="img" aria-label="買進 {{ b.buy }} 筆，賣出 {{ b.sell }} 筆" title="買進 {{ b.buy }} 筆、賣出 {{ b.sell }} 筆">
+                            <span class="buy" style="width:{{ b.buy_width }}%"></span><span class="sell" style="width:{{ b.sell_width }}%"></span>
+                        </div>
+                        <span class="report-chart-value">{{ b.total }} 筆 <small>({{ b.buy }}/{{ b.sell }})</small></span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="report-panel" aria-labelledby="strategy-title">
+                <div class="report-section-heading"><div><h2 id="strategy-title">策略分布</h2><p>依交易紀錄中填寫的策略統計</p></div></div>
+                <div class="report-strategies">
+                    {% for a in report.strategies %}
+                    <div class="report-progress-row">
+                        <div><strong>{{ a.label }}</strong><span>{{ a.count }} 筆 · {{ a.percent }}%</span></div>
+                        <div class="report-progress" role="img" aria-label="{{ a.percent }}%"><span style="width:{{ a.percent }}%"></span></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+        <div class="report-grid report-reflection">
+            <section class="report-panel" aria-labelledby="completeness-title">
+                <div class="report-section-heading"><div><h2 id="completeness-title">交易紀錄完整性</h2><p>確認是否留下可供回顧的資訊</p></div></div>
+                {% for a in report.completeness %}
+                <div class="report-progress-row">
+                    <div><strong>{{ a.label }}</strong><span>{{ a.count }} / {{ s.total }} 筆 · {{ a.percent }}%</span></div>
+                    <div class="report-progress" role="img" aria-label="{{ a.percent }}%"><span style="width:{{ a.percent }}%"></span></div>
+                </div>
+                {% endfor %}
+                <p class="report-subtle">填寫比例不代表投資能力或交易績效。</p>
+            </section>
+            <section class="report-panel" aria-labelledby="learning-title">
+                <div class="report-section-heading"><div><h2 id="learning-title">本期學習重點</h2><p>根據個人交易日誌整理</p></div></div>
+                <div class="report-observations">
+                    {% for ob in report.observations %}
+                    <article class="report-observation {{ ob.kind }}"><strong>{{ ob.title }}</strong><p>{{ ob.text }}</p></article>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+        {% endif %}
+        <section class="report-panel report-holdings" aria-labelledby="holdings-title">
+            <div class="report-section-heading"><div><h2 id="holdings-title">期末持有成本</h2><p>截至 {{ period.end }}，不含市場估值</p></div></div>
+            <div class="report-cost-grid">
+                <div><span>期初成本</span><strong>{{ s.opening_cost|report_money }}{% if s.opening_cost is not none %} 元{% endif %}</strong></div>
+                <div><span>期末成本</span><strong>{{ s.ending_cost|report_money }}{% if s.ending_cost is not none %} 元{% endif %}</strong></div>
+                <div><span>期末持有標的</span><strong>{% if s.position_count is not none %}{{ s.position_count }} 檔{% else %}—{% endif %}</strong></div>
+            </div>
+            {% if report.positions_at_end %}
+            <details class="report-details">
+                <summary>查看期末持有明細（{{ s.position_count }} 檔）</summary>
+                <div class="report-table-wrap"><table class="report-table"><thead><tr><th scope="col">標的</th><th scope="col">股數</th><th scope="col">平均成本（元/股）</th><th scope="col">持有成本（元）</th></tr></thead><tbody>
+                {% for p in report.positions_at_end %}
+                <tr><td>{{ p.name }} <small>{{ p.code }}</small></td><td>{{ p.quantity }}</td><td>{{ p.average_cost }}</td><td>{{ p.cost|report_money }}</td></tr>
+                {% endfor %}
+                </tbody></table></div>
+            </details>
+            {% endif %}
+        </section>
+        {% if report.recent_trades %}
+        <section class="report-panel" aria-labelledby="recent-title">
+            <div class="report-section-heading"><div><h2 id="recent-title">近期交易回顧</h2><p>期間內最近 {{ report.recent_trades|length }} 筆紀錄</p></div><a class="report-link" href="{{ url_for('journal.journal_page') }}">查看全部交易日誌</a></div>
+            <div class="report-table-wrap">
+                <table class="report-table"><thead><tr><th scope="col">日期</th><th scope="col">標的</th><th scope="col">類型</th><th scope="col">股數</th><th scope="col">成交金額（元）</th><th scope="col">策略／紀錄</th></tr></thead><tbody>
+                {% for r in report.recent_trades %}
+                <tr>
+                    <td>{{ r.date }}</td><td><strong>{{ r.name }}</strong> <small>{{ r.code }}</small></td>
+                    <td><span class="report-side {{ 'buy' if r.side=='BUY' else 'sell' }}">{{ '買進' if r.side=='BUY' else '賣出' }}</span></td>
+                    <td>{{ r.quantity }}</td><td>{{ r.amount|report_money }}</td>
+                    <td><details class="report-details inline"><summary>{{ r.strategy or '未填策略' }}</summary><p><strong>理由：</strong>{{ r.reason or '尚未填寫' }}</p><p><strong>備註：</strong>{{ r.note or '尚未填寫' }}</p></details></td>
+                </tr>
+                {% endfor %}
+                </tbody></table>
+            </div>
+        </section>
+        {% endif %}
+        <footer class="report-method">
+            <strong>報告計算說明</strong>
+            <p>{{ report.method.profit }} {{ report.method.note }}</p>
+            <p>{{ report.method.reflection }} 來源：{{ report.method.source }}</p>
+        </footer>
+        {% endif %}
+    </main>
+</body>
+</html>
